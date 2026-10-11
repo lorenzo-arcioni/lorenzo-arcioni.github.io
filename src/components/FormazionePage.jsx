@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState  } from "react";
 
 /**
  * Sezione "Formazione"
@@ -436,6 +436,20 @@ function WhatsAppIcon() {
 
 export default function FormazionePage() {
   const hasMoreReviews = REVIEWS_TOTAL > TESTIMONIALS.length;
+
+  const finalRef = useRef(null);
+  const [hideSticky, setHideSticky] = useState(false);
+
+  useEffect(() => {
+    const el = finalRef.current;
+    if (!el || typeof IntersectionObserver !== "function") return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => setHideSticky(entry.isIntersecting),
+      { threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <section id="formazione" className="formazione-section" aria-labelledby="formazione-heading">
@@ -917,12 +931,18 @@ export default function FormazionePage() {
           .fz-sticky-cta {
             display: flex; position: sticky; bottom: 1rem; z-index: 5;
             justify-content: center; margin-top: -1rem; margin-bottom: 2rem;
+            transition: opacity 0.25s ease, transform 0.25s ease;
           }
           .fz-sticky-cta a {
             display: inline-flex; align-items: center; gap: 0.5rem;
             background: var(--fz-green); color: #fff; text-decoration: none;
             font-weight: 500; font-size: 0.9rem; padding: 0.75rem 1.4rem;
             border-radius: 30px; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+          }
+          .fz-sticky-cta.is-hidden {
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
           }
         }
       `}</style>
@@ -1158,7 +1178,7 @@ export default function FormazionePage() {
           ))}
         </div>
 
-        <div className="fz-final">
+        <div className="fz-final" ref={finalRef}>
           <SnakeField />
           <span className="fz-final-grid" aria-hidden="true" />
           <div className="fz-final-body">
@@ -1191,8 +1211,8 @@ export default function FormazionePage() {
 
       </div>
 
-      <div className="fz-sticky-cta">
-        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+      <div className={`fz-sticky-cta${hideSticky ? " is-hidden" : ""}`}>
+        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" tabIndex={hideSticky ? -1 : 0}>
           <WhatsAppIcon /> Prenota la sessione gratuita
         </a>
       </div>
