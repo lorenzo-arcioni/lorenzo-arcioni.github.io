@@ -37,7 +37,7 @@ const PortfolioHubSection = ({ onNavigate }) => {
       count: '5'
     },
     {
-      id: 'formazione',
+      id: 'lezioni-python',
       title: 'Formazione',
       icon: Share2,
       description: 'Tutte le mie attività di formazione',

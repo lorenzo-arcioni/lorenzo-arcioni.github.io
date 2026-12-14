@@ -18,36 +18,48 @@ import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import FeaturedCoursesSection from './components/FeaturedCoursesSection';
 
+const PAGES = [
+  'corsi', 'formazione-aziendale', 'consulenze', 'progetti',
+  'pubblicazioni', 'certificazioni', 'lezioni-python',
+];
+
+// Legge la pagina dall'indirizzo (es. #lezioni-python)
+const readHash = () => {
+  const hash = window.location.hash.slice(1);
+  if (hash.startsWith('course/')) {
+    return { page: 'course-detail', courseId: hash.slice('course/'.length) };
+  }
+  return { page: PAGES.includes(hash) ? hash : 'home', courseId: null };
+};
+
 function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [selectedCourseId, setSelectedCourseId] = useState(null);
+  const [currentPage, setCurrentPage] = useState(() => readHash().page);
+  const [selectedCourseId, setSelectedCourseId] = useState(() => readHash().courseId);
   const servicesRef = useRef(null);
   const portfolioRef = useRef(null);
 
   // Gestione cronologia browser
   useEffect(() => {
     const handlePopState = (event) => {
+      const { page, courseId } = event.state?.page ? event.state : readHash();
+      setCurrentPage(page);
+      setSelectedCourseId(courseId ?? null);
+      // Senza stato è un link interno (es. #formazione): non forzare lo scroll
       if (event.state) {
-        setCurrentPage(event.state.page);
-        setSelectedCourseId(event.state.courseId || null);
-        setTimeout(() => {
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }, 0);
-      } else {
-        // Se non c'è stato salvato (es. primo caricamento), vai alla home
-        setCurrentPage('home');
-        setSelectedCourseId(null);
+        setTimeout(() => window.scrollTo({ top: 0, behavior: 'instant' }), 0);
       }
     };
 
     window.addEventListener('popstate', handlePopState);
-    
-    // Imposta stato iniziale
-    window.history.replaceState({ page: 'home' }, '', window.location.pathname);
 
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-    };
+    // Salva lo stato iniziale senza cancellare l'hash
+    window.history.replaceState(
+      { ...readHash(), initial: true },
+      '',
+      window.location.href
+    );
+
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const handleNavigate = (page) => {
@@ -92,7 +104,11 @@ function App() {
 
   // Funzione generica per tornare indietro
   const handleBack = () => {
-    window.history.back();
+    if (window.history.state?.initial) {
+      handleBackToPortfolio(); // arrivato dal link diretto
+    } else {
+      window.history.back();
+    }
   };
 
   // Funzione specifica per tornare alla pagina corsi
@@ -173,7 +189,7 @@ function App() {
     );
   }
 
-  if (currentPage === 'formazione') {
+  if (currentPage === 'lezioni-python') {
     return (
       <div className="min-h-screen bg-gray-50">
         <FormazionePage onBack={handleBack} />
