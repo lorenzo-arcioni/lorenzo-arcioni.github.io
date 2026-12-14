@@ -32,7 +32,7 @@ const WHATSAPP_EXAM_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComp
 // ⚠️ DA CONFERMARE: sono promesse che devi essere sicuro di poter mantenere
 const SPOTS_LEFT = 3;                       // posti davvero liberi questo mese (max 5). Metti 0 per nascondere
 const EXAM_SESSION_LABEL = "sessione";
-const GUARANTEE_TEXT = "Se dopo la prima ora a pagamento senti che non fa per te, non paghi quell'ora.";
+const GUARANTEE_TEXT = "Se dopo la prima ora senti che non fa per te, non paghi quell'ora.";
 const REPLY_TIME = "in tempi brevi";
 
 // Percorsi delle immagini: modificali con i nomi dei tuoi file
@@ -99,6 +99,11 @@ const TESTIMONIALS = [
     quote: "Mi ha aiutato a finire la tesi in tempo, spiegando le cose molto meglio dei prof e di quanto riuscissi a capirle da solo.",
     who: "Marco T., Statistica, La Sapienza Roma",
     meta: "4 sessioni · tesi consegnata",
+  },
+  {
+    quote: "Ottimo insegnante. Mi ha fatto finalmente capire con chiarezza come derivare la soluzione in codice partendo dalla traccia del problema. Sono riuscita a passare l'esame di informatica al primo tentativo.",
+    who: "Elena M., Programmazione Matematica, Roma Tre",
+    meta: "8 sessioni · esame superato al primo tentativo · 26/30",
   },
 ];
 
@@ -444,7 +449,10 @@ export default function FormazionePage() {
     const el = finalRef.current;
     if (!el || typeof IntersectionObserver !== "function") return undefined;
     const io = new IntersectionObserver(
-      ([entry]) => setHideSticky(entry.isIntersecting),
+      ([entry]) => {
+        const passed = entry.boundingClientRect.top < 0; // box finale già scorso sopra
+        setHideSticky(entry.isIntersecting || passed);
+      },
       { threshold: 0 }
     );
     io.observe(el);
@@ -469,7 +477,7 @@ export default function FormazionePage() {
           font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
           background: var(--fz-bg);
           color: var(--fz-ink);
-          padding: 5rem 1.25rem;
+          padding: 5rem 1.25rem 2.5rem;
         }
         .fz-mono { font-family: 'DM Mono', ui-monospace, monospace; }
         .fz-wrap { max-width: 880px; margin: 0 auto; }
@@ -895,7 +903,7 @@ export default function FormazionePage() {
 
         /* Mobile */
         @media (max-width: 640px) {
-          .formazione-section { padding: 2.75rem 1rem 4.5rem; }
+          .formazione-section { padding: 2.75rem 1rem 2rem; }
           .fz-hero { margin-bottom: 1.25rem; gap: 0.9rem; }
           .fz-hero p { font-size: 1rem; }
           .fz-hero-actions .fz-cta-btn { width: 100%; justify-content: center; padding: 1.1rem 1.2rem; }
@@ -921,29 +929,25 @@ export default function FormazionePage() {
           .fz-badge { white-space: normal; font-size: 0.8rem; }
           .fz-final { padding: 3.4rem 1.1rem; }
           .fz-final .fz-cta-btn { width: 100%; justify-content: center; }
-          .fz-sticky-cta { bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)); }
-          .fz-sticky-cta a { width: calc(100% - 0.5rem); justify-content: center; padding: 0.95rem 1rem; font-size: 0.98rem; }
         }
 
         /* Sticky mobile CTA */
         .fz-sticky-cta { display: none; }
         @media (max-width: 640px) {
           .fz-sticky-cta {
-            display: flex; position: sticky; bottom: 1rem; z-index: 5;
-            justify-content: center; margin-top: -1rem; margin-bottom: 2rem;
+            display: block; position: sticky; bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+            height: 0; margin: 0; z-index: 5;
             transition: opacity 0.25s ease, transform 0.25s ease;
           }
           .fz-sticky-cta a {
-            display: inline-flex; align-items: center; gap: 0.5rem;
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 0.5rem);
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
             background: var(--fz-green); color: #fff; text-decoration: none;
-            font-weight: 500; font-size: 0.9rem; padding: 0.75rem 1.4rem;
+            font-weight: 500; font-size: 0.98rem; padding: 0.95rem 1rem;
             border-radius: 30px; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
           }
-          .fz-sticky-cta.is-hidden {
-            opacity: 0;
-            transform: translateY(12px);
-            pointer-events: none;
-          }
+          .fz-sticky-cta.is-hidden { opacity: 0; transform: translateY(12px); pointer-events: none; }
         }
       `}</style>
 
